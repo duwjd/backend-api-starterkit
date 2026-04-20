@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backend API Starter Kit</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed;
+      --purple-light: #a78bfa;
+      --purple-dark: #4c1d95;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-300: #cbd5e1;
+      --slate-100: #f1f5f9;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--slate-900) 0%, var(--purple-dark) 50%, var(--slate-900) 100%);
+      min-height: 100vh;
+      color: var(--slate-100);
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+    header { padding: 3rem 0 2rem; text-align: center; }
+    .badge {
+      display: inline-block; background: rgba(124,58,237,0.3);
+      border: 1px solid var(--purple-light); border-radius: 999px;
+      padding: 0.25rem 0.75rem; font-size: 0.8rem; color: var(--purple-light);
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1;
+      background: linear-gradient(90deg, #fff 0%, var(--purple-light) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .subtitle { margin-top: 1rem; color: var(--slate-300); font-size: 1.1rem; max-width: 600px; margin-inline: auto; }
+    .cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600;
+      font-size: 1rem; text-decoration: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--purple); color: #fff; border: 2px solid var(--purple); }
+    .btn-primary:hover { background: var(--purple-light); border-color: var(--purple-light); transform: translateY(-2px); }
+    .btn-secondary { background: transparent; color: var(--slate-300); border: 2px solid var(--slate-700); }
+    .btn-secondary:hover { border-color: var(--slate-300); color: #fff; transform: translateY(-2px); }
+    section { padding: 4rem 0; }
+    h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 2rem; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 1rem; padding: 1.5rem; transition: all 0.2s;
+    }
+    .card:hover { background: rgba(255,255,255,0.08); border-color: rgba(124,58,237,0.5); transform: translateY(-2px); }
+    .card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .card p { color: var(--slate-300); font-size: 0.9rem; line-height: 1.6; }
+    .endpoints { background: rgba(0,0,0,0.3); border-radius: 1rem; padding: 1.5rem; }
+    .endpoint {
+      display: flex; align-items: center; gap: 1rem; padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .endpoint:last-child { border-bottom: none; }
+    .method {
+      font-family: monospace; font-size: 0.75rem; font-weight: 700;
+      padding: 0.2rem 0.5rem; border-radius: 0.25rem; min-width: 4.5rem; text-align: center;
+    }
+    .get    { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .post   { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+    .patch  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .delete { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .path { font-family: monospace; font-size: 0.9rem; color: #fff; flex: 1; }
+    .desc { color: var(--slate-300); font-size: 0.85rem; }
+    .lock { font-size: 0.75rem; color: var(--purple-light); white-space: nowrap; }
+    .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+    .stack-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 0.75rem; padding: 0.75rem 1rem;
+    }
+    .stack-icon { font-size: 1.4rem; }
+    .stack-name { font-weight: 600; font-size: 0.95rem; }
+    .stack-ver { color: var(--slate-300); font-size: 0.75rem; font-family: monospace; }
+    .quick-start {
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 1rem; padding: 1.5rem; font-family: monospace; font-size: 0.9rem;
+      line-height: 2; color: #a3e635;
+    }
+    .quick-start .comment { color: var(--slate-300); }
+    footer {
+      text-align: center; padding: 2rem 0; color: var(--slate-300);
+      font-size: 0.875rem; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 2rem;
+    }
+    footer a { color: var(--purple-light); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">v1.0.0 · Production Ready</div>
+      <h1>Backend API<br>Starter Kit</h1>
+      <p class="subtitle">
+        A modern, type-safe REST API boilerplate built with Fastify 5, Drizzle ORM, and TypeScript.
+        JWT auth, SQLite, full OpenAPI docs — ready to ship.
+      </p>
+      <div class="cta-row">
+        <a href="/docs" class="btn btn-primary">⚡ Explore API Docs</a>
+        <a href="https://github.com/duwjd/backend-api-starterkit" class="btn btn-secondary" target="_blank">★ View on GitHub</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>What's Included</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">🔐</div>
+          <h3>JWT Authentication</h3>
+          <p>Register, login, and protected routes with JSON Web Tokens. Includes token expiry and full payload typing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗄️</div>
+          <h3>Drizzle ORM + SQLite</h3>
+          <p>Type-safe database queries with zero-config SQLite. Portable — no external database needed. Migrations included.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📖</div>
+          <h3>OpenAPI + Scalar UI</h3>
+          <p>Interactive API documentation auto-generated from route schemas. Try all endpoints live in the browser at <code>/docs</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>Zod Validation</h3>
+          <p>Schema-first request validation with TypeScript inference. Errors are always structured and meaningful.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Rate Limiting</h3>
+          <p>Built-in rate limiting via @fastify/rate-limit with configurable windows and clean error responses.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🐳</div>
+          <h3>Docker Ready</h3>
+          <p>Multi-stage Dockerfile and docker-compose included. SQLite database volume-mounted for persistence.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧪</div>
+          <h3>Vitest Testing</h3>
+          <p>In-memory SQLite test isolation with full route coverage for auth and user CRUD operations.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📝</div>
+          <h3>Structured Logging</h3>
+          <p>Pino logger built into Fastify. Pretty-prints in development, JSON lines in production.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick Start</h2>
+      <div class="quick-start">
+        <span class="comment"># 1. Copy env and set your JWT_SECRET (32+ chars)</span><br>
+        cp .env.example .env<br>
+        <br>
+        <span class="comment"># 2. Install dependencies</span><br>
+        npm install<br>
+        <br>
+        <span class="comment"># 3. Generate and apply database migrations</span><br>
+        npm run db:generate &amp;&amp; npm run db:migrate<br>
+        <br>
+        <span class="comment"># 4. Start the development server</span><br>
+        npm run dev
+      </div>
+    </section>
+
+    <section>
+      <h2>API Endpoints</h2>
+      <div class="endpoints">
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/health</span>
+          <span class="desc">Server status, uptime, version</span>
+        </div>
+        <div class="endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/auth/register</span>
+          <span class="desc">Create a new user account</span>
+        </div>
+        <div class="endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/auth/login</span>
+          <span class="desc">Login and receive JWT token</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/users</span>
+          <span class="desc">List all users</span>
+          <span class="lock">🔒 JWT</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/users/:id</span>
+          <span class="desc">Get user by ID</span>
+          <span class="lock">🔒 JWT</span>
+        </div>
+        <div class="endpoint">
+          <span class="method patch">PATCH</span>
+          <span class="path">/users/:id</span>
+          <span class="desc">Update own profile (name, email, password)</span>
+          <span class="lock">🔒 JWT</span>
+        </div>
+        <div class="endpoint">
+          <span class="method delete">DELETE</span>
+          <span class="path">/users/:id</span>
+          <span class="desc">Delete own account</span>
+          <span class="lock">🔒 JWT</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/docs</span>
+          <span class="desc">Interactive Scalar API Reference UI</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tech Stack</h2>
+      <div class="stack-grid">
+        <div class="stack-item">
+          <span class="stack-icon">⚡</span>
+          <div><div class="stack-name">Fastify 5</div><div class="stack-ver">v5.8.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🔷</span>
+          <div><div class="stack-name">TypeScript</div><div class="stack-ver">v5.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🗄️</span>
+          <div><div class="stack-name">Drizzle ORM</div><div class="stack-ver">v0.36.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">💾</span>
+          <div><div class="stack-name">SQLite</div><div class="stack-ver">better-sqlite3 v11</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🔐</span>
+          <div><div class="stack-name">JWT Auth</div><div class="stack-ver">@fastify/jwt v9</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">✅</span>
+          <div><div class="stack-name">Zod</div><div class="stack-ver">v3.22.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">📖</span>
+          <div><div class="stack-name">Scalar UI</div><div class="stack-ver">v1.52.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🧪</span>
+          <div><div class="stack-name">Vitest</div><div class="stack-ver">v2.x</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🐳</span>
+          <div><div class="stack-name">Docker</div><div class="stack-ver">multi-stage</div></div>
+        </div>
+        <div class="stack-item">
+          <span class="stack-icon">🟢</span>
+          <div><div class="stack-name">Node.js</div><div class="stack-ver">v22 LTS</div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Built with
+        <a href="https://fastify.dev" target="_blank">Fastify 5</a> ·
+        <a href="https://orm.drizzle.team" target="_blank">Drizzle ORM</a> ·
+        <a href="https://scalar.com" target="_blank">Scalar</a> ·
+        <a href="https://github.com/duwjd/backend-api-starterkit" target="_blank">GitHub</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
